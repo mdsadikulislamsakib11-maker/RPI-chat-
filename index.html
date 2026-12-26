@@ -155,7 +155,7 @@ function connect(id){
       if (key === user.id) return;
       setTimeout(async () => {
         if (chatId !== id || ch.presenceState()[key]) return;
-        await sb.rpc('rc_leave');
+        await sb.rpc('leave_chat');
         if (chatId === id) ended('Stranger-এর সংযোগ বিচ্ছিন্ন হয়েছে। Next চাপুন।');
       }, 8000);
     })
@@ -173,17 +173,17 @@ async function start(){
   $('chat-status').textContent = 'Stranger খোঁজা হচ্ছে…';
   $('next-btn').disabled = true;
   try {
-    const left = await sb.rpc('rc_leave');
+    const left = await sb.rpc('leave_chat');
     if (left.error) throw left.error;
     for (let i = 0; i < 30; i++) {
       if (mine !== run) return;
-      const { data, error } = await sb.rpc('rc_match');
-      if (mine !== run) { await sb.rpc('rc_leave'); return; }
+      const { data, error } = await sb.rpc('match_stranger');
+      if (mine !== run) { await sb.rpc('leave_chat'); return; }
       if (error) throw error;
       if (data) { $('next-btn').disabled = false; connect(data); return; }
       await new Promise(done => setTimeout(done, 2000));
     }
-    await sb.rpc('rc_leave');
+    await sb.rpc('leave_chat');
     ended('কাউকে পাওয়া যায়নি। Next চেপে আবার চেষ্টা করুন।');
   } catch (e) {
     ended('সমস্যা: ' + e.message);
@@ -194,7 +194,7 @@ async function home(){
   run++; stop();
   $('chat-screen').style.display = 'none'; $('home-screen').classList.remove('hidden');
   $('home-status').textContent = 'আপনি চ্যাট থেকে বের হয়েছেন।';
-  await sb.rpc('rc_leave');
+  await sb.rpc('leave_chat');
 }
 async function sendMessage(){
   const body = $('message').value.trim();
